@@ -340,7 +340,11 @@ def lambda_handler(lambdaEvent, context):
     knownIdList = []
     # リソースデータとイベントデータを取得
     resources = requests.get("https://774today.ytclipplay.website/resources.json").json()
-    knownEvents = requests.get("https://774today.ytclipplay.website/events.json").json()
+    knownEventsJson = requests.get("https://774today.ytclipplay.website/events.json")
+    try:
+        knownEvents = knownEventsJson.json()
+    except:
+        knownEvents = []
     # 既存イベントの整理(youtubeのみ)
     for knownEvent in filter(lambda x: x["platform"] == "youtube", knownEvents):
         knownIdList.append(knownEvent["id"])
@@ -436,7 +440,7 @@ def lambda_handler(lambdaEvent, context):
             for item in root.findall(f"{namespace}entry/{yt}videoId"):
                 videoId = item.text
                 if videoId not in knownIdList:
-                    knownIdList.append(id)
+                    knownIdList.append(videoId)
                     eventData = getEventData(streamer, videoId)
                     if eventData is not None:
                         eventData["mode"] = "rss"
